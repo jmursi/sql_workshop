@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+  <title>🍊 Food Waste DB | Hands-on SQL Workshop</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(145deg, #cfe9ff 0%, #b0d4ff 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem 1rem;
+    }
+
+    /* main slide deck container */
+    .presentation-container {
+      max-width: 1200px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.4);
+      border-radius: 3rem;
+      backdrop-filter: blur(2px);
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.15);
+      padding: 1rem;
+    }
+
+    .slide-card {
+      background: #ffffff;
+      border-radius: 2rem;
+      overflow: hidden;
+      box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+      transition: all 0.2s ease;
+      border-left: 8px solid #f97316;
+    }
+
+    .slide-content {
+      padding: 2rem 2rem 2rem 2rem;
+    }
+
+    /* sky blue and orange accents */
+    .badge {
+      display: inline-block;
+      background: #eef4ff;
+      color: #f97316;
+      font-weight: 600;
+      font-size: 0.8rem;
+      padding: 0.3rem 0.9rem;
+      border-radius: 40px;
+      margin-bottom: 1rem;
+      letter-spacing: 0.3px;
+      border: 1px solid #ffe0c2;
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      background: linear-gradient(135deg, #1e4a76, #f97316);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 0.5rem;
+      font-weight: 800;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: #0c4a6e;
+      border-left: 6px solid #f97316;
+      padding-left: 1rem;
+      margin: 0.5rem 0 1rem 0;
+    }
+
+    h3 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #2c3e66;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1.2rem;
+      border-radius: 1.2rem;
+      font-family: 'JetBrains Mono', 'Fira Code', monospace;
+      font-size: 0.9rem;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      margin: 1rem 0;
+      border-left: 4px solid #f97316;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    .explanation {
+      background: #fff7ed;
+      padding: 1rem 1.2rem;
+      border-radius: 1rem;
+      margin: 1rem 0;
+      border-left: 4px solid #fb923c;
+      color: #2d3e50;
+    }
+
+    .orange-btn {
+      background: #f97316;
+      color: white;
+      font-weight: bold;
+      border: none;
+      padding: 0.5rem 1rem;
+      border-radius: 2rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .orange-btn:hover {
+      background: #ea580c;
+      transform: scale(1.02);
+    }
+
+    .nav-buttons {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 2rem;
+      gap: 1rem;
+    }
+
+    button {
+      background: #0c4a6e;
+      border: none;
+      color: white;
+      font-weight: 600;
+      padding: 0.75rem 1.8rem;
+      border-radius: 3rem;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+
+    button:hover {
+      background: #f97316;
+      transform: translateY(-2px);
+    }
+
+    .slide-counter {
+      text-align: center;
+      margin-top: 1rem;
+      font-weight: 500;
+      background: #ffffffee;
+      display: inline-block;
+      padding: 0.3rem 1rem;
+      border-radius: 30px;
+      backdrop-filter: blur(4px);
+      font-size: 0.85rem;
+      color: #1e293b;
+    }
+
+    hr {
+      margin: 1rem 0;
+      border-color: #ffedd5;
+    }
+
+    .footer-note {
+      font-size: 0.7rem;
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #2c3e66;
+    }
+
+    @media (max-width: 680px) {
+      .slide-content {
+        padding: 1.5rem;
+      }
+      h1 {
+        font-size: 1.8rem;
+      }
+      h2 {
+        font-size: 1.4rem;
+      }
+      .code-block {
+        font-size: 0.75rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="presentation-container">
+  <div id="slides-container" class="slide-card">
+    <!-- slides will be injected via JS, but we keep content inside arrays -->
+  </div>
+  <div class="nav-buttons">
+    <button id="prevSlide">◀ PREV</button>
+    <span id="slideIndicator" class="slide-counter">Slide 1 / 20</span>
+    <button id="nextSlide">NEXT ▶</button>
+  </div>
+  <div class="footer-note">
+    ⚡ Hands-on SQL · Food Waste Reduction · Nairobi County
+  </div>
+</div>
+
+<script>
+  // ---------- SLIDES DATA (20 SLIDES) ----------
+  const slidesData = [
+    { // 1
+      title: "🍽️ FOOD WASTE DATABASE",
+      subtitle: "Practical SQL Workshop · Zero Waste Challenge",
+      content: `
+        <div class="badge">🍊 LIVE HANDS-ON CLASS</div>
+        <h1>Food Waste Database<br>Practical Lesson</h1>
+        <div class="explanation" style="background:#eef2ff;">
+          🌍 <strong>Today's mission:</strong> Learn SQL (DDL, DML, DQL) to build & manage a food recovery system.<br>
+          🧑‍🍳 Tools: CREATE, ALTER, INSERT, UPDATE, DELETE, SELECT, JOIN.<br>
+          🎯 <span style="color:#f97316;">sky blue + orange = our vibe!</span>
+        </div>
+        <div style="margin-top: 1.5rem;">
+          <span style="background:#f97310; padding:0.2rem 1rem; border-radius:30px; color:white;">💡 20 interactive slides</span>
+          <span style="margin-left:1rem;">🔧 Ready to write real SQL</span>
+        </div>
+      `
+    },
+    { // 2
+      title: "📌 PART 1: DDL — CREATE TABLE",
+      subtitle: "Demo: Restaurants table",
+      content: `
+        <div class="badge">🎬 DEMO + EXPLANATION</div>
+        <h2>CREATE TABLE Restaurants</h2>
+        <div class="code-block">
+          CREATE TABLE Restaurants<br>
+          (<br>
+          &nbsp;&nbsp;restaurant_id INTEGER PRIMARY KEY,<br>
+          &nbsp;&nbsp;restaurant_name TEXT NOT NULL,<br>
+          &nbsp;&nbsp;location TEXT<br>
+          );
+        </div>
+        <div class="explanation">
+          ✅ <strong>PRIMARY KEY</strong> = unique ID for each record.<br>
+          ✅ <strong>NOT NULL</strong> = restaurant name is compulsory.<br>
+          📦 Tables store our food waste data.
+        </div>
+      `
+    },
+    { // 3
+      title: "✍️ Exercise 1 · Collection Centres",
+      subtitle: "Create table: Collection_Centres",
+      content: `
+        <div class="badge">🏋️ EXERCISE 1</div>
+        <h3>📋 Create Collection_Centres table</h3>
+        <div class="code-block">
+          Fields: centre_id, centre_name, location, capacity
+        </div>
+        <div class="explanation">
+          ✅ <strong>Answer:</strong>
+        </div>
+        <div class="code-block">
+          CREATE TABLE Collection_Centres<br>
+          (<br>
+          &nbsp;&nbsp;centre_id INTEGER PRIMARY KEY,<br>
+          &nbsp;&nbsp;centre_name TEXT NOT NULL,<br>
+          &nbsp;&nbsp;location TEXT,<br>
+          &nbsp;&nbsp;capacity INTEGER<br>
+          );
+        </div>
+      `
+    },
+    { // 4
+      title: "✍️ Exercise 2 · Volunteers Table",
+      subtitle: "Create Volunteers",
+      content: `
+        <div class="badge">👥 EXERCISE 2</div>
+        <h3>📋 Build Volunteers table</h3>
+        <div class="code-block">
+          volunteer_id, volunteer_name, phone, area
+        </div>
+        <div class="explanation">✅ <strong>Answer:</strong></div>
+        <div class="code-block">
+          CREATE TABLE Volunteers<br>
+          (<br>
+          &nbsp;&nbsp;volunteer_id INTEGER PRIMARY KEY,<br>
+          &nbsp;&nbsp;volunteer_name TEXT,<br>
+          &nbsp;&nbsp;phone TEXT,<br>
+          &nbsp;&nbsp;area TEXT<br>
+          );
+        </div>
+      `
+    },
+    { // 5
+      title: "🔧 PART 2: ALTER TABLE",
+      subtitle: "Add columns (email + opening_hours)",
+      content: `
+        <div class="badge">⚙️ DEMO & EXERCISE 1</div>
+        <h2>ALTER TABLE: Adding email</h2>
+        <div class="code-block">
+          ALTER TABLE Restaurants ADD COLUMN email TEXT;
+        </div>
+        <div class="explanation">📧 Forgot restaurant email? Fixed!</div>
+        <h3>📌 Exercise 1: Add opening_hours to Restaurants</h3>
+        <div class="code-block">
+          ALTER TABLE Restaurants ADD COLUMN opening_hours TEXT;
+        </div>
+        <div class="explanation">✅ Answer applied ✔️</div>
+      `
+    },
+    { // 6
+      title: "✍️ ALTER TABLE · Exercise 2",
+      subtitle: "status column for Food_Items",
+      content: `
+        <div class="badge">🍱 ALTER EXERCISE 2</div>
+        <h3>Add 'status' column to Food_Items table</h3>
+        <div class="explanation">Assume table Food_Items exists (food waste tracking). Add status column to mark 'fresh/expired'.</div>
+        <div class="code-block">
+          ALTER TABLE Food_Items ADD COLUMN status TEXT;
+        </div>
+        <p>✅ Ready to track food condition.</p>
+      `
+    },
+    { // 7
+      title: "📥 PART 3: DML — INSERT",
+      subtitle: "Demo + Exercise 1 (new restaurant)",
+      content: `
+        <div class="badge">🍽️ INSERT DEMO</div>
+        <div class="code-block">
+          INSERT INTO Restaurants VALUES (1, 'Savanna Restaurant', 'Nairobi');
+        </div>
+        <div class="explanation">✨ Adding first record: Savanna Restaurant in Nairobi.</div>
+        <h3>🏋️ Exercise 1: Add 'Green Plate Cafe'</h3>
+        <div class="code-block">
+          INSERT INTO Restaurants VALUES (2, 'Green Plate Cafe', 'Mombasa');
+        </div>
+        <div class="explanation">✅ Answer: Green Plate Cafe added with ID 2.</div>
+      `
+    },
+    { // 8
+      title: "🍞 INSERT · Exercise 2",
+      subtitle: "Add food item: Bread",
+      content: `
+        <div class="badge">🥖 INSERT FOOD ITEM</div>
+        <h3>Add Bread into Food_Items</h3>
+        <div class="code-block">
+          INSERT INTO Food_Items (food_id, restaurant_id, food_name, category, quantity)<br>
+          VALUES (1, 2, 'Bread', 'Bakery', 40);
+        </div>
+        <div class="explanation">✔️ 40 units of Bread (Bakery) linked to Green Plate Cafe.</div>
+        <p>💡 We assume Food_Items table already exists.</p>
+      `
+    },
+    { // 9
+      title: "✏️ PART 4: UPDATE",
+      subtitle: "Demo reduce quantity + Exercise 1 (Rice)",
+      content: `
+        <div class="badge">🔄 UPDATE DEMO</div>
+        <div class="code-block">
+          UPDATE Food_Items SET quantity = 20 WHERE food_id = 1;
+        </div>
+        <div class="explanation">After donation, Bread quantity reduced to 20.</div>
+        <h3>📝 Exercise 1: Change Rice quantity to 15</h3>
+        <div class="code-block">
+          UPDATE Food_Items SET quantity = 15 WHERE food_id = 1;
+        </div>
+        <div class="explanation">🍚 Rice (food_id 1) now has quantity = 15.</div>
+      `
+    },
+    { // 10
+      title: "📍 UPDATE · Exercise 2",
+      subtitle: "Green Plate Cafe moves to Kisumu",
+      content: `
+        <div class="badge">🗺️ LOCATION UPDATE</div>
+        <h3>Change restaurant location</h3>
+        <div class="code-block">
+          UPDATE Restaurants SET location = 'Kisumu' WHERE restaurant_id = 2;
+        </div>
+        <div class="explanation">✅ Green Plate Cafe relocated from Mombasa → Kisumu.</div>
+        <p>📌 Data stays consistent after update.</p>
+      `
+    },
+    { // 11
+      title: "❌ PART 5: DELETE",
+      subtitle: "Demo (remove expired) + Exercise 1",
+      content: `
+        <div class="badge">🗑️ DELETE DEMO</div>
+        <div class="code-block">
+          DELETE FROM Food_Items WHERE food_id = 3;
+        </div>
+        <div class="explanation">Expired food removed from inventory.</div>
+        <h3>🔨 Exercise 1: Delete restaurant with ID 2</h3>
+        <div class="code-block">
+          DELETE FROM Restaurants WHERE restaurant_id = 2;
+        </div>
+        <div class="explanation">⚠️ Green Plate Cafe removed (if needed).</div>
+      `
+    },
+    { // 12
+      title: "🧹 DELETE · Exercise 2",
+      subtitle: "Remove zero quantity items",
+      content: `
+        <div class="badge">🧽 ZERO WASTE CLEANUP</div>
+        <h3>Delete food where quantity = 0</h3>
+        <div class="code-block">
+          DELETE FROM Food_Items WHERE quantity = 0;
+        </div>
+        <div class="explanation">✅ All records with zero stock are wiped — hygiene first!</div>
+      `
+    },
+    { // 13
+      title: "📊 PART 6: DQL — SELECT",
+      subtitle: "Show all restaurants + Ex1: names only",
+      content: `
+        <div class="badge">🔍 SELECT FUNDAMENTALS</div>
+        <div class="code-block">
+          SELECT * FROM Restaurants;
+        </div>
+        <div class="explanation">⭐ Display all restaurant data.</div>
+        <h3>📌 Exercise 1: Show only restaurant names</h3>
+        <div class="code-block">
+          SELECT restaurant_name FROM Restaurants;
+        </div>
+        <div class="explanation">✔️ Returns clean list of names.</div>
+      `
+    },
+    { // 14
+      title: "📋 SELECT · Exercise 2",
+      subtitle: "All food items",
+      content: `
+        <div class="badge">🥕 LIST ALL FOOD</div>
+        <h3>Show every row in Food_Items</h3>
+        <div class="code-block">
+          SELECT * FROM Food_Items;
+        </div>
+        <div class="explanation">🍲 Complete food inventory: names, quantities, categories.</div>
+        <p>💡 Essential for waste tracking.</p>
+      `
+    },
+    { // 15
+      title: "⚡ PART 7: WHERE clause",
+      subtitle: "Filtering records",
+      content: `
+        <div class="badge">🎯 WHERE DEMO + Ex1</div>
+        <div class="code-block">
+          SELECT * FROM Food_Items WHERE quantity > 20;
+        </div>
+        <div class="explanation">Find surplus food (>20 units).</div>
+        <h3>📌 Exercise 1: Food less than 10 units</h3>
+        <div class="code-block">
+          SELECT * FROM Food_Items WHERE quantity < 10;
+        </div>
+        <div class="explanation">⚠️ Low stock items — potential waste alerts.</div>
+      `
+    },
+    { // 16
+      title: "🥐 WHERE · Exercise 2",
+      subtitle: "Find all Bakery items",
+      content: `
+        <div class="badge">🥖 CATEGORY FILTER</div>
+        <h3>Show only items where category = 'Bakery'</h3>
+        <div class="code-block">
+          SELECT * FROM Food_Items WHERE category = 'Bakery';
+        </div>
+        <div class="explanation">🍞 Perfect for bakeries surplus report.</div>
+      `
+    },
+    { // 17
+      title: "🔗 PART 8: JOIN",
+      subtitle: "Restaurants + Food Items together",
+      content: `
+        <div class="badge">🤝 INNER JOIN DEMO + EX1</div>
+        <div class="code-block">
+          SELECT Restaurants.restaurant_name, Food_Items.food_name<br>
+          FROM Restaurants<br>
+          JOIN Food_Items ON Restaurants.restaurant_id = Food_Items.restaurant_id;
+        </div>
+        <div class="explanation">✨ Combine restaurant & food data.</div>
+        <h3>📌 Exercise 1: Show restaurant name, food name, quantity</h3>
+        <div class="code-block">
+          SELECT Restaurants.restaurant_name, Food_Items.food_name, Food_Items.quantity<br>
+          FROM Restaurants<br>
+          JOIN Food_Items ON Restaurants.restaurant_id = Food_Items.restaurant_id;
+        </div>
+        <div class="explanation">✔️ Full donation-ready dataset.</div>
+      `
+    },
+    { // 18
+      title: "📦 JOIN · Exercise 2",
+      subtitle: "Food donated from each restaurant (with Donations)",
+      content: `
+        <div class="badge">❤️ DONATION ANALYSIS</div>
+        <h3>Find all food donations per restaurant</h3>
+        <div class="code-block">
+          SELECT Restaurants.restaurant_name, Food_Items.food_name, Donations.receiver<br>
+          FROM Restaurants<br>
+          JOIN Food_Items ON Restaurants.restaurant_id = Food_Items.restaurant_id<br>
+          JOIN Donations ON Food_Items.food_id = Donations.food_id;
+        </div>
+        <div class="explanation">
+          ✅ Assumes Donations table exists (food_id, receiver). Shows where food went.
+        </div>
+      `
+    },
+    { // 19
+      title: "🏁 FINAL CHALLENGE",
+      subtitle: "Nairobi County · Reduce Food Waste",
+      content: `
+        <div class="badge">🎯 TEAM TASK (10 min)</div>
+        <h2>Your mission:</h2>
+        <ul style="margin-left:1.5rem; margin-bottom:1rem;">
+          <li>✅ Create <strong>ONE new table</strong> (e.g., FoodRecoveryLog)</li>
+          <li>✅ Insert <strong>3 records</strong></li>
+          <li>✅ <strong>UPDATE</strong> one record</li>
+          <li>✅ Write <strong>one query</strong> that shows valuable insight</li>
+        </ul>
+        <div class="explanation">🌟 Sample solution:</div>
+        <div class="code-block">
+          -- 1. Create table<br>
+          CREATE TABLE FoodRecovery (<br>
+            recovery_id INTEGER PRIMARY KEY,<br>
+            food_id INTEGER,<br>
+            beneficiary TEXT,<br>
+            recovery_date TEXT<br>
+          );<br><br>
+          -- 2. Insert 3 records<br>
+          INSERT INTO FoodRecovery VALUES (1, 1, 'Hope Center', '2025-03-20');<br>
+          INSERT INTO FoodRecovery VALUES (2, 2, 'City Mission', '2025-03-21');<br>
+          INSERT INTO FoodRecovery VALUES (3, 3, 'Kids Home', '2025-03-22');<br><br>
+          -- 3. Update record<br>
+          UPDATE FoodRecovery SET beneficiary = 'Green Shelter' WHERE recovery_id = 2;<br><br>
+          -- 4. Query: total donations per beneficiary<br>
+          SELECT beneficiary, COUNT(*) FROM FoodRecovery GROUP BY beneficiary;
+        </div>
+        <div class="explanation">🏆 Great work! You've built a waste-reduction toolkit.</div>
+      `
+    },
+    { // 20
+      title: "🎉 WRAP UP & NEXT STEPS",
+      subtitle: "SQL for Zero Hunger & Sustainability",
+      content: `
+        <div class="badge">✨ SKY BLUE + ORANGE MASTERCLASS</div>
+        <h1>You did it! 💪</h1>
+        <div class="explanation" style="text-align:center;">
+          📌 <strong>Recap:</strong> DDL (CREATE/ALTER), DML (INSERT/UPDATE/DELETE), DQL (SELECT, WHERE, JOIN).<br>
+          🥗 Use these commands to fight food waste in real life.<br>
+          🚀 Continue practicing with more tables, triggers, and views.
+        </div>
+        <div style="margin-top: 2rem; text-align: center; background:#fef3c7; padding:1rem; border-radius:2rem;">
+          🧡 Thank you for fighting food waste, one query at a time! 🌍
+        </div>
+      `
+    }
+  ];
+
+  let currentSlide = 0;
+  const slidesContainer = document.getElementById('slides-container');
+  const prevBtn = document.getElementById('prevSlide');
+  const nextBtn = document.getElementById('nextSlide');
+  const indicatorSpan = document.getElementById('slideIndicator');
+
+  function renderSlide(index) {
+    const slide = slidesData[index];
+    if (!slide) return;
+    const html = `
+      <div class="slide-content">
+        <div class="badge">🍊 SLIDE ${index+1} / 20</div>
+        <h2>${slide.title}</h2>
+        ${slide.subtitle ? `<p style="font-weight:500; color:#f97316; margin-bottom:1rem;">${slide.subtitle}</p>` : ''}
+        ${slide.content}
+      </div>
+    `;
+    slidesContainer.innerHTML = html;
+    indicatorSpan.innerText = `Slide ${index+1} / 20`;
+  }
+
+  function nextSlide() {
+    if (currentSlide < slidesData.length - 1) {
+      currentSlide++;
+      renderSlide(currentSlide);
+    } else {
+      // optional: loop effect or just stay
+      if (currentSlide === slidesData.length -1) {
+        // celebration slight vibration
+        slidesContainer.style.transform = "scale(1.01)";
+        setTimeout(() => slidesContainer.style.transform = "", 200);
+      }
+    }
+  }
+
+  function prevSlide() {
+    if (currentSlide > 0) {
+      currentSlide--;
+      renderSlide(currentSlide);
+    }
+  }
+
+  prevBtn.addEventListener('click', prevSlide);
+  nextBtn.addEventListener('click', nextSlide);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft') prevSlide();
+    if (e.key === 'ArrowRight') nextSlide();
+  });
+
+  // initial render
+  renderSlide(0);
+</script>
+</body>
+</html>
